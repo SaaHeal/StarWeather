@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StarWeather — High-Performance Glassmorphic Forecast</title>
+    
+    <!-- Meta tags for premium feel and SEO -->
+    <meta name="description" content="Experience StarWeather, an elegant glassmorphic weather system providing precise meteorology with custom activity recommendations, hourly trend lines, and weekly outlooks.">
+    <meta name="theme-color" content="#0d0e15">
+
+    <!-- Fonts: Outfit (modern sans-serif) & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="/app.css">
+    
+    <!-- Chart.js for smooth data visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="theme-default">
+    <div class="background-glow">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header & Search Controls -->
+        <header class="app-header glass-panel">
+            <div class="brand">
+                <span class="brand-logo">✦</span>
+                <h1 id="app-title">StarWeather</h1>
+            </div>
+            
+            <div class="search-section">
+                <div class="search-wrapper">
+                    <input type="text" id="search-input" placeholder="Search for a city..." autocomplete="off">
+                    <span class="search-icon">🔍</span>
+                    <div id="search-results" class="search-suggestions glass-panel hidden"></div>
+                </div>
+                
+                <button id="geo-btn" class="icon-btn glass-panel" title="Use current location">
+                    <span>📍</span> Use Location
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Display Grid -->
+        <main class="main-grid">
+            <!-- Loading Indicator -->
+            <div id="loading-overlay" class="glass-panel hidden">
+                <div class="spinner"></div>
+                <p>Reading the skies...</p>
+            </div>
+
+            <!-- Left Panel: Large Current Weather Focus -->
+            <section class="current-focus-card glass-panel" id="card-current">
+                <div class="card-header">
+                    <div class="location-info">
+                        <h2 id="city-name">Paris</h2>
+                        <span id="country-code" class="tag">FR</span>
+                        <p id="local-time" class="subtext">Wednesday, 3:00 PM</p>
+                    </div>
+                    <div id="weather-badge" class="badge">Day</div>
+                </div>
+                
+                <div class="card-body-main">
+                    <div class="temp-display">
+                        <div class="temp-number-wrapper">
+                            <span id="current-temp">24</span><span class="temp-unit">°C</span>
+                        </div>
+                        <p id="weather-description">Partly Cloudy</p>
+                    </div>
+                    
+                    <div class="icon-container">
+                        <!-- Dynamic SVG icons will be loaded here -->
+                        <div id="weather-svg-icon" class="weather-art">
+                            <svg class="sun" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="20" fill="url(#sun-grad)"/>
+                                <defs>
+                                    <radialGradient id="sun-grad">
+                                        <stop offset="0%" stop-color="#FFF066"/>
+                                        <stop offset="100%" stop-color="#FF9E00"/>
+                                    </radialGradient>
+                                </defs>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-footer-stats">
+                    <div class="stat-badge">
+                        <span class="stat-icon">🌡️</span>
+                        <div class="stat-info">
+                            <span class="stat-label">Feels Like</span>
+                            <span class="stat-value" id="feels-like">25°C</span>
+                        </div>
+                    </div>
+                    <div class="stat-badge">
+                        <span class="stat-icon">💧</span>
+                        <div class="stat-info">
+                            <span class="stat-label">Humidity</span>
+                            <span class="stat-value" id="humidity">48%</span>
+                        </div>
+                    </div>
+                    <div class="stat-badge">
+                        <span class="stat-icon">💨</span>
+                        <div class="stat-info">
+                            <span class="stat-label">Wind</span>
+                            <span class="stat-value" id="wind-speed">12 km/h</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Personalised Weather Recommendations -->
+            <section class="insights-card glass-panel" id="card-insights">
+                <div class="section-title">
+                    <span class="sparkle">✦</span>
+                    <h3>Star Meteorological Analysis</h3>
+                </div>
+                
+                <div class="insights-grid">
+                    <div class="insight-row">
+                        <div class="insight-icon-box activity">🎯</div>
+                        <div class="insight-content">
+                            <h4>Activity Recommendation</h4>
+                            <p id="insight-activity">Perfect day for an outdoor run or standard sports exercises. Make sure you pack shades.</p>
+                        </div>
+                    </div>
+
+                    <div class="insight-row">
+                        <div class="insight-icon-box outfit">🧥</div>
+                        <div class="insight-content">
+                            <h4>Clothing Suggestion</h4>
+                            <p id="insight-clothing">Light linen shirt, casual trousers, and sunglasses. Shorts are fully viable.</p>
+                        </div>
+                    </div>
+
+                    <div class="insight-row">
+                        <div class="insight-icon-box uv">☀️</div>
+                        <div class="insight-content">
+                            <h4>Solar Radiation (UV)</h4>
+                            <p id="insight-uv">UV levels are moderate. Apply skin protection if spending more than 30 mins outside.</p>
+                        </div>
+                    </div>
+
+                    <div class="insight-row">
+                        <div class="insight-icon-box warning">⚠️</div>
+                        <div class="insight-content">
+                            <h4>Environmental Advisory</h4>
+                            <p id="insight-advisory">None. High visibility and smooth surface winds.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="rain-indicator-banner" class="rain-alert glass-panel hidden">
+                    <span class="alert-icon">☔</span>
+                    <span class="alert-text">Rain expected today. Keeping an umbrella in your bag is recommended!</span>
+                </div>
+            </section>
+
+            <!-- Bottom Left: Meteorological Dashboard Metrics -->
+            <section class="dashboard-metrics glass-panel" id="card-dashboard">
+                <div class="section-title">
+                    <h3>Atmospheric Metrics</h3>
+                </div>
+                
+                <div class="metrics-grid">
+                    <div class="metric-cell">
+                        <span class="metric-icon">🌪️</span>
+                        <div class="metric-data">
+                            <span class="metric-value" id="metric-pressure">1013 hPa</span>
+                            <span class="metric-label">Pressure</span>
+                        </div>
+                    </div>
+                    <div class="metric-cell">
+                        <span class="metric-icon">☁️</span>
+                        <div class="metric-data">
+                            <span class="metric-value" id="metric-clouds">24%</span>
+                            <span class="metric-label">Cloud Cover</span>
+                        </div>
+                    </div>
+                    <div class="metric-cell">
+                        <span class="metric-icon">🌅</span>
+                        <div class="metric-data">
+                            <span class="metric-value" id="metric-sunrise">06:12 AM</span>
+                            <span class="metric-label">Sunrise</span>
+                        </div>
+                    </div>
+                    <div class="metric-cell">
+                        <span class="metric-icon">🌇</span>
+                        <div class="metric-data">
+                            <span class="metric-value" id="metric-sunset">08:45 PM</span>
+                            <span class="metric-label">Sunset</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bottom Right: Detailed Hourly Temperature Trend Chart -->
+            <section class="chart-card glass-panel" id="card-chart">
+                <div class="chart-header">
+                    <h3>24-Hour Temperature & Rain Trend</h3>
+                    <div class="chart-toggle">
+                        <span class="dot-indicator"></span> Realtime Hourly
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="hourly-chart"></canvas>
+                </div>
+            </section>
+
+            <!-- Full Width Bottom: 7-Day Atmospheric Outlook -->
+            <section class="weekly-outlook glass-panel" id="card-weekly">
+                <div class="section-title">
+                    <h3>7-Day Atmospheric Outlook</h3>
+                </div>
+                <div class="weekly-grid" id="weekly-forecast-container">
+                    <!-- Cards will be populated dynamically -->
+                </div>
+            </section>
+        </main>
+        
+        <footer class="app-footer glass-panel">
+            <div class="developer-profile">
+                <div class="dev-header">
+                    <span class="dev-badge">Credits</span>
+                    <h4>Designed & Built by Sahil</h4>
+                </div>
+                <div class="dev-body">
+                    <p class="dev-contact"><strong>Get In Touch:</strong> <a href="mailto:sahilam18.sa@gmail.com" class="dev-email">sahilam18.sa@gmail.com</a></p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 StarWeather • Driven by Meteorological Physics</p>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- Application Engine -->
+    <script src="/app.js"></script>
+</body>
+</html>

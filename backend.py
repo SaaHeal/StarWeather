@@ -205,3 +205,4 @@ async def read_root():
     return FileResponse("static/index.html")
 
 app.mount("/", StaticFiles(directory="static"), name="static")
+
